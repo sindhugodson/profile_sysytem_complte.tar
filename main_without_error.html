@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alumni Meet 2025 - Enhanced</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><circle cx="200" cy="200" r="3" fill="rgba(255,255,255,0.1)"/><circle cx="800" cy="300" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="400" cy="600" r="4" fill="rgba(255,255,255,0.1)"/><circle cx="700" cy="800" r="2" fill="rgba(255,255,255,0.1)"/></svg>');
+            color: white;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            padding: 0 20px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero-title {
+            font-size: 4rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #fff, #f0f8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .hero-stat {
+            text-align: center;
+        }
+
+        .hero-stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            display: block;
+            color: #4fc3f7;
+        }
+
+        .hero-stat-label {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .cta-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .cta-btn.primary {
+            background: linear-gradient(45deg, #4fc3f7, #29b6f6);
+            color: white;
+        }
+
+        .cta-btn.secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .features-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 60px;
+            max-width: 1200px;
+        }
+
+        .feature-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.15);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .feature-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .feature-desc {
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            position: relative;
+            animation: modalSlideIn 0.3s ease-out;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-content.wide {
+            max-width: 600px;
+        }
+
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: scale(0.8) translateY(-50px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-content h2 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+        }
+
+        .modal-content input, .modal-content select {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .modal-content input:focus, .modal-content select:focus {
+            outline: none;
+            border-color: #4fc3f7;
+        }
+
+        .modal-content button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #4fc3f7, #29b6f6);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            position: relative;
+        }
+
+        .modal-content button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 195, 247, 0.4);
+        }
+
+        .modal-content button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 2rem;
+            color: #999;
+            cursor: pointer;
+            width: auto;
+            padding: 0;
+        }
+
+        .auth-toggle {
+            margin-top: 20px;
+            color: #666;
+        }
+
+        .auth-toggle a {
+            color: #4fc3f7;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .error-message {
+            color: #f44336;
+            margin-bottom: 15px;
+            display: none;
+            padding: 10px;
+            background: #ffebee;
+            border-radius: 5px;
+        }
+
+        .success-message {
+            color: #4caf50;
+            margin-bottom: 15px;
+            display: none;
+            padding: 10px;
+            background: #e8f5e8;
+            border-radius: 5px;
+        }
+
+        /* Password Strength Indicator */
+        .password-strength {
+            margin: 10px 0;
+            display: none;
+        }
+
+        .strength-bar {
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 5px;
+        }
+
+        .strength-fill {
+            height: 100%;
+            transition: all 0.3s ease;
+            width: 0%;
+        }
+
+        .strength-weak { background: #f44336; width: 25%; }
+        .strength-fair { background: #ff9800; width: 50%; }
+        .strength-good { background: #2196f3; width: 75%; }
+        .strength-strong { background: #4caf50; width: 100%; }
+
+        .strength-text {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .password-requirements {
+            text-align: left;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .requirement {
+            margin: 2px 0;
+        }
+
+        .requirement.met {
+            color: #4caf50;
+        }
+
+        .requirement.unmet {
+            color: #f44336;
+        }
+
+        .dashboard-container {
+            display: none;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+            background: #f5f7fa;
+        }
+
+        .sidebar {
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 0;
+            box-shadow: 2px 0 15px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 20px 0;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 2px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 15px 25px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(255,255,255,0.1);
+            border-left-color: #4fc3f7;
+            transform: translateX(5px);
+        }
+
+        .sidebar-menu a .icon {
+            margin-right: 12px;
+            font-size: 1.3rem;
+        }
+
+        .main-content {
+            padding: 30px;
+            overflow-y: auto;
+            background: #f8fafc;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 25px 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .welcome-text h1 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 2rem;
+        }
+
+        .welcome-text p {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 55px;
+            height: 55px;
+            background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dashboard-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4fc3f7, #29b6f6);
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.8rem;
+            margin-right: 20px;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .card-subtitle {
+            font-size: 1rem;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        /* Loading spinner */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .form-loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        /* API status indicators */
+        .api-error {
+            color: #f44336;
+            background: #ffebee;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border-left: 4px solid #f44336;
+        }
+
+        .api-success {
+            color: #4caf50;
+            background: #e8f5e8;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border-left: 4px solid #4caf50;
+        }
+
+        /* Form grid for registration */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-grid input, .form-grid select {
+            margin: 5px 0;
+        }
+
+        .form-full {
+            grid-column: 1 / -1;
+        }
+
+        /* Notification styles */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, #4caf50, #66bb6a);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 10000;
+            animation: slideIn 0.3s ease-out;
+            max-width: 350px;
+        }
+
+        .notification.error {
+            background: linear-gradient(45deg, #f44336, #e57373);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Search and Filter Styles */
+        .search-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .search-filters {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .search-input {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #4fc3f7;
+        }
+
+        .search-btn {
+            background: linear-gradient(45deg, #4fc3f7, #29b6f6);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 195, 247, 0.4);
+        }
+
+        /* Grid Layouts */
+        .job-listings {
+            display: grid;
+            gap: 20px;
+        }
+
+        .alumni-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .business-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        /* Cards */
+        .job-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .job-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-color: #4fc3f7;
+        }
+
+        .alumni-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+        }
+
+        .alumni-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .business-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .business-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #4fc3f7, #29b6f6);
+        }
+
+        .business-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        /* Button Styles */
+        .connect-btn, .contact-btn, .apply-btn {
+            background: linear-gradient(45deg, #4fc3f7, #29b6f6);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .connect-btn:hover, .contact-btn:hover, .apply-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .save-btn, .visit-btn {
+            background: #f5f5f5;
+            color: #666;
+            border: 1px solid #ddd;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .hero-stats {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .features-preview {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-filters {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <div class="hero-section" id="hero-section">
+        <div class="hero-content">
+            <h1 class="hero-title">Alumni Meet 2025</h1>
+            <p class="hero-subtitle">Connect. Network. Grow. Your Alumni Community Awaits</p>
+            
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <span class="hero-stat-number">15,000+</span>
+                    <span class="hero-stat-label">Active Alumni</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-number">3,500+</span>
+                    <span class="hero-stat-label">Job Opportunities</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-number">750+</span>
+                    <span class="hero-stat-label">Businesses</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-number">50+</span>
+                    <span class="hero-stat-label">Chapters</span>
+                </div>
+            </div>
+
+            <div class="cta-buttons">
+                <button class="cta-btn primary" onclick="showRegisterModal()">Join Our Community</button>
+                <button class="cta-btn secondary" onclick="showLoginModal()">Login</button>
+            </div>
+
+            <div class="features-preview">
+                <div class="feature-card">
+                    <div class="feature-icon">💼</div>
+                    <div class="feature-title">Job Portal</div>
+                    <div class="feature-desc">Discover exclusive job opportunities from alumni-owned companies and network connections</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌐</div>
+                    <div class="feature-title">Alumni Network</div>
+                    <div class="feature-desc">Connect with alumni worldwide, build meaningful professional relationships</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏢</div>
+                    <div class="feature-title">Business Directory</div>
+                    <div class="feature-desc">Find and connect with alumni-owned businesses and services</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏛️</div>
+                    <div class="feature-title">Chapters</div>
+                    <div class="feature-desc">Join local and international alumni chapters in your area</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📅</div>
+                    <div class="feature-title">Events & Meetups</div>
+                    <div class="feature-desc">Join exclusive alumni events, conferences, and networking meetups</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎓</div>
+                    <div class="feature-title">Batch Directory</div>
+                    <div class="feature-desc">Connect with your batch mates and explore other graduation years</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal" id="login-modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('login-modal')">×</button>
+            <h2>Welcome Back!</h2>
+            <div class="error-message" id="login-error"></div>
+            <input type="text" id="login-username" placeholder="Username or Email" required>
+            <input type="password" id="login-password" placeholder="Password" required>
+            <button id="login-btn" onclick="handleLogin()">Login</button>
+            <div class="auth-toggle">
+                Don't have an account? <a href="#" onclick="switchModal('login-modal', 'register-modal')">Register</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal" id="register-modal">
+        <div class="modal-content wide">
+            <button class="modal-close" onclick="closeModal('register-modal')">×</button>
+            <h2>Join Alumni Meet 2025</h2>
+            <div class="error-message" id="register-error"></div>
+            <div class="success-message" id="register-success"></div>
+            
+            <div class="form-grid">
+                <input type="text" id="register-username" placeholder="Full Name" required>
+                <input type="email" id="register-email" placeholder="Email Address" required>
+                <input type="password" id="register-password" placeholder="Password" required>
+                <input type="password" id="register-confirm-password" placeholder="Confirm Password" required>
+                <input type="number" id="register-batch" placeholder="Graduation Year" required min="1950" max="2025">
+                <select id="register-chapter" required>
+                    <option value="">Select Chapter</option>
+                    <option value="usa-east">USA East Coast</option>
+                    <option value="usa-west">USA West Coast</option>
+                    <option value="uk-london">UK - London</option>
+                    <option value="canada-toronto">Canada - Toronto</option>
+                    <option value="india-mumbai">India - Mumbai</option>
+                    <option value="india-bangalore">India - Bangalore</option>
+                    <option value="australia-sydney">Australia - Sydney</option>
+                    <option value="singapore">Singapore</option>
+                </select>
+                <input type="text" id="register-position" placeholder="Current Position" required>
+                <input type="text" id="register-company" placeholder="Company Name" required>
+                <select id="register-industry" required class="form-full">
+                    <option value="">Select Industry</option>
+                    <option value="technology">Technology</option>
+                    <option value="finance">Finance & Banking</option>
+                    <option value="healthcare">Healthcare</option>
+                    <option value="education">Education</option>
+                    <option value="consulting">Consulting</option>
+                    <option value="manufacturing">Manufacturing</option>
+                    <option value="retail">Retail</option>
+                    <option value="media">Media & Entertainment</option>
+                    <option value="government">Government</option>
+                    <option value="nonprofit">Non-Profit</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            
+            <div class="password-strength" id="password-strength">
+                <div class="strength-bar">
+                    <div class="strength-fill" id="strength-fill"></div>
+                </div>
+                <div class="strength-text" id="strength-text">Password Strength</div>
+                <div class="password-requirements">
+                    <div class="requirement" id="req-length">• At least 8 characters</div>
+                    <div class="requirement" id="req-upper">• At least 1 uppercase letter</div>
+                    <div class="requirement" id="req-lower">• At least 1 lowercase letter</div>
+                    <div class="requirement" id="req-number">• At least 1 number</div>
+                    <div class="requirement" id="req-special">• At least 1 special character</div>
+                </div>
+            </div>
+            
+            <button id="register-btn" onclick="handleRegister()">Create Account</button>
+            <div class="auth-toggle">
+                Already have an account? <a href="#" onclick="switchModal('register-modal', 'login-modal')">Login</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard-container" id="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Alumni Meet 2025</h2>
+                <p>Your Professional Network</p>
+            </div>
+            <nav>
+                <ul class="sidebar-menu">
+                    <li><a href="#" class="active" onclick="showSection('dashboard')"><span class="icon">🏠</span>Dashboard</a></li>
+                    <li><a href="#" onclick="showSection('jobs')"><span class="icon">💼</span>Job Portal</a></li>
+                    <li><a href="#" onclick="showSection('alumni')"><span class="icon">👥</span>Alumni Network</a></li>
+                    <li><a href="#" onclick="showSection('business')"><span class="icon">🏢</span>Business Directory</a></li>
+                    <li><a href="#" onclick="showSection('events')"><span class="icon">📅</span>Events</a></li>
+                    <li><a href="#" onclick="showSection('profile')"><span class="icon">👤</span>Profile</a></li>
+                    <li><a href="#" onclick="handleLogout()"><span class="icon">🚪</span>Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-bar">
+                <div class="welcome-text">
+                    <h1 id="dashboard-welcome">Welcome to Alumni Meet 2025!</h1>
+                    <p>Your gateway to professional networking and opportunities</p>
+                </div>
+                <div class="user-info" id="user-info">
+                    <div class="user-avatar" id="user-avatar">AN</div>
+                    <div>
+                        <div style="font-weight: 600; color: #2c3e50;" id="user-name">Alumni Network</div>
+                        <div style="color: #7f8c8d;" id="user-position">Professional Community</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Section -->
+            <div id="dashboard-section">
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <div class="card-icon">📊</div>
+                            <div>
+                                <div class="card-title">Network Stats</div>
+                                <div class="card-subtitle">Your professional network overview</div>
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+                            <div style="text-align: center; padding: 20px; background: #f8fafc; border-radius: 15px;">
+                                <span style="font-size: 2.5rem; font-weight: bold; color: #4fc3f7; display: block;">12</span>
+                                <span style="color: #7f8c8d; font-size: 1rem; margin-top: 5px;">Applications</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <div class="card-icon">💼</div>
+                            <div>
+                                <div class="card-title">Recent Jobs</div>
+                                <div class="card-subtitle">Latest job opportunities</div>
+                            </div>
+                        </div>
+                        <div id="dashboard-jobs">Loading jobs...</div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <div class="card-icon">👥</div>
+                            <div>
+                                <div class="card-title">Recent Alumni</div>
+                                <div class="card-subtitle">Newly joined members</div>
+                            </div>
+                        </div>
+                        <div id="dashboard-alumni">Loading alumni...</div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <div class="card-icon">📅</div>
+                            <div>
+                                <div class="card-title">Upcoming Events</div>
+                                <div class="card-subtitle">Don't miss these networking opportunities</div>
+                            </div>
+                        </div>
+                        <div id="dashboard-events">Loading events...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jobs Section -->
+            <div id="jobs-section" class="hidden">
+                <div class="search-container">
+                    <h2 style="margin-bottom: 20px; color: #2c3e50;">Job Portal</h2>
+                    <div class="search-filters">
+                        <input type="text" id="job-search" placeholder="Search jobs, companies, or skills..." class="search-input">
+                        <select id="location-filter" class="search-input">
+                            <option value="">All Locations</option>
+                            <option value="remote">Remote</option>
+                            <option value="san-francisco">San Francisco</option>
+                            <option value="new-york">New York</option>
+                            <option value="seattle">Seattle</option>
+                            <option value="boston">Boston</option>
+                        </select>
+                        <select id="salary-filter" class="search-input">
+                            <option value="">All Salaries</option>
+                            <option value="50-75">$50k - $75k</option>
+                            <option value="75-100">$75k - $100k</option>
+                            <option value="100-150">$100k - $150k</option>
+                            <option value="150+">$150k+</option>
+                        </select>
+                        <button onclick="searchJobs()" class="search-btn">Search</button>
+                    </div>
+                </div>
+                <div class="job-listings" id="job-listings"></div>
+            </div>
+
+            <!-- Alumni Section -->
+            <div id="alumni-section" class="hidden">
+                <div class="search-container">
+                    <h2 style="margin-bottom: 20px; color: #2c3e50;">Alumni Network</h2>
+                    <div class="search-filters">
+                        <input type="text" id="alumni-search" placeholder="Search alumni by name, company, or position..." class="search-input">
+                        <select id="batch-filter" class="search-input">
+                            <option value="">All Batches</option>
+                            <option value="2024">2024</option>
+                            <option value="2023">2023</option>
+                            <option value="2022">2022</option>
+                            <option value="2021">2021</option>
+                            <option value="2020">2020</option>
+                        </select>
+                        <select id="industry-filter" class="search-input">
+                            <option value="">All Industries</option>
+                            <option value="technology">Technology</option>
+                            <option value="finance">Finance</option>
+                            <option value="healthcare">Healthcare</option>
+                            <option value="education">Education</option>
+                        </select>
+                        <button onclick="searchAlumni()" class="search-btn">Search</button>
+                    </div>
+                </div>
+                <div class="alumni-grid" id="alumni-grid"></div>
+            </div>
+
+            <!-- Business Directory Section -->
+            <div id="business-section" class="hidden">
+                <div class="search-container">
+                    <h2 style="margin-bottom: 20px; color: #2c3e50;">Business Directory</h2>
+                    <div class="search-filters">
+                        <input type="text" id="business-search" placeholder="Search businesses, services, or owners..." class="search-input">
+                        <select id="business-industry-filter" class="search-input">
+                            <option value="">All Industries</option>
+                            <option value="technology">Technology</option>
+                            <option value="consulting">Consulting</option>
+                            <option value="finance">Finance</option>
+                            <option value="healthcare">Healthcare</option>
+                        </select>
+                        <select id="business-location-filter" class="search-input">
+                            <option value="">All Locations</option>
+                            <option value="san-francisco">San Francisco</option>
+                            <option value="new-york">New York</option>
+                            <option value="london">London</option>
+                            <option value="singapore">Singapore</option>
+                        </select>
+                        <button onclick="searchBusinesses()" class="search-btn">Search</button>
+                    </div>
+                </div>
+                <div class="business-grid" id="business-grid"></div>
+            </div>
+
+            <!-- Events Section -->
+            <div id="events-section" class="hidden">
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <div class="card-icon">📅</div>
+                        <div>
+                            <div class="card-title">All Events</div>
+                            <div class="card-subtitle">Upcoming alumni events and meetups</div>
+                        </div>
+                    </div>
+                    <div id="events-list"></div>
+                </div>
+            </div>
+
+             Profile Section 
+            <div id="profile-section" class="hidden">
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <div class="card-icon">👤</div>
+                        <div>
+                            <div class="card-title">Your Profile</div>
+                            <div class="card-subtitle">Manage your alumni profile information</div>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 30px; align-items: start;">
+                        <div style="text-align: center;">
+                            <div id="profile-avatar" style="width: 120px; height: 120px; background: linear-gradient(135deg, #4fc3f7, #29b6f6); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 2rem; margin: 0 auto 20px;"></div>
+                        </div>
+                        <div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                                <input type="text" id="profile-name" placeholder="Full Name" class="search-input">
+                                <input type="email" id="profile-email" placeholder="Email" class="search-input">
+                                <input type="text" id="profile-position" placeholder="Current Position" class="search-input">
+                                <input type="text" id="profile-company" placeholder="Company" class="search-input">
+                                <input type="number" id="profile-batch" placeholder="Graduation Year" class="search-input">
+                                <input type="text" id="profile-location" placeholder="Location" class="search-input">
+                            </div>
+                            <textarea id="profile-bio" placeholder="Bio/About yourself..." class="search-input" style="width: 100%; height: 100px; resize: vertical;"></textarea>
+                            <button onclick="updateProfile()" class="search-btn" style="margin-top: 15px;">Update Profile</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div> 
+
+
+
+
+    <!-- JavaScript Module Imports - Load in correct order -->
+    <script src="js/api-service.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/profile.js"></script>
+    <script src="js/jobs.js"></script>
+    <script src="js/alumni.js"></script>
+    <script src="js/business.js"></script>
+    <script src="js/events.js"></script>
+    <script src="js/main.js"></script>
+
+</body>
+</html>
